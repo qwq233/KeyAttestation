@@ -32,6 +32,7 @@ import io.github.vvb2060.keyattestation.app.AlertDialogFragment
 import io.github.vvb2060.keyattestation.app.AppFragment
 import io.github.vvb2060.keyattestation.attestation.Attestation
 import io.github.vvb2060.keyattestation.attestation.AuthorizationList
+import io.github.vvb2060.keyattestation.attestation.RevocationList
 import io.github.vvb2060.keyattestation.databinding.HomeBinding
 import io.github.vvb2060.keyattestation.keystore.KeyStoreManager
 import io.github.vvb2060.keyattestation.lang.AttestationException
@@ -92,7 +93,9 @@ class HomeFragment : AppFragment(), HomeAdapter.Listener, MenuProvider {
                 Status.SUCCESS -> {
                     binding.progress.isVisible = false
                     binding.list.isVisible = true
-                    adapter.updateData(res.data!!)
+                    val data = res.data!!
+                    data.refreshRevocations()
+                    adapter.updateData(data)
                 }
                 Status.ERROR -> {
                     binding.progress.isVisible = false
@@ -104,6 +107,10 @@ class HomeFragment : AppFragment(), HomeAdapter.Listener, MenuProvider {
                     binding.list.isVisible = false
                 }
             }
+        }
+        RevocationList.updates().observe(viewLifecycleOwner) {
+            val data = viewModel.getAttestationData().value?.data ?: return@observe
+            if (data.refreshRevocations()) adapter.updateData(data)
         }
     }
 

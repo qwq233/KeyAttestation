@@ -41,6 +41,12 @@ public abstract class BaseData {
         return certs;
     }
 
+    public boolean refreshRevocations() {
+        if (!CertificateInfo.refreshRevocations(certs)) return false;
+        init(certs);
+        return true;
+    }
+
     public RootPublicKey.Status getStatus() {
         return status;
     }
