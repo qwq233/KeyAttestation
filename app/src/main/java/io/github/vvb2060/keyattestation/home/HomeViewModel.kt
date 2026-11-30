@@ -44,7 +44,7 @@ class HomeViewModel(
     private val attestationRepository = AttestationRepository()
     private val attestationData = MutableLiveData<Resource<BaseData>>()
 
-    var secretMode = sp.getBoolean("secret_mode", true)
+    var secretMode = sp.getBoolean("secret_mode", false)
         set(value) {
             field = value
             sp.edit { putBoolean("secret_mode", value) }

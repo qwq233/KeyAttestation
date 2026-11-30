@@ -1,9 +1,6 @@
 package io.github.vvb2060.keyattestation.home
 
 import android.app.Dialog
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import android.text.method.LinkMovementMethod
@@ -15,14 +12,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.result.contract.ActivityResultContracts.GetContent
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.AppCompatEditText
 import androidx.core.view.MenuProvider
 import androidx.core.view.isVisible
-import com.google.common.io.BaseEncoding
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import io.github.vvb2060.keyattestation.AppApplication
@@ -262,10 +257,6 @@ class HomeFragment : AppFragment(), HomeAdapter.Listener, MenuProvider {
                 viewModel.preferIncludeUniqueId = status
                 viewModel.load()
             }
-            R.id.menu_copy_vbhash -> {
-                val context = requireContext()
-                copyVerifiedBootHash(context)
-            }
             R.id.menu_rkp_test -> {
                 viewModel.rkp()
             }
@@ -317,28 +308,6 @@ class HomeFragment : AppFragment(), HomeAdapter.Listener, MenuProvider {
             this.text = text.toHtml(HtmlCompat.FROM_HTML_OPTION_TRIM_WHITESPACE)
         }
 
-    }
-
-    private fun copyVerifiedBootHash(context: Context) {
-        when (viewModel.getAttestationData().value?.status) {
-            Status.SUCCESS -> {
-                val rootOfTrust = (viewModel.getAttestationData().value!!.data as AttestationData).rootOfTrust
-                val verifiedBootHash = BaseEncoding.base16().encode(rootOfTrust.verifiedBootHash).lowercase()
-                val clipboardManager =
-                    context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                clipboardManager.setPrimaryClip(ClipData.newPlainText("hash", verifiedBootHash))
-                if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2)
-                    Toast.makeText(context, R.string.copy_vbhash_success, Toast.LENGTH_SHORT).show()
-            }
-
-            Status.ERROR -> {
-                Toast.makeText(context, R.string.copy_vbhash_error, Toast.LENGTH_SHORT).show()
-            }
-
-            Status.LOADING, null -> {
-                Toast.makeText(context, R.string.copy_vbhash_loading, Toast.LENGTH_SHORT).show()
-            }
-        }
     }
 
 }

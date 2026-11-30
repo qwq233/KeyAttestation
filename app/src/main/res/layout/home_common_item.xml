@@ -65,40 +65,4 @@
 
     </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/btnCopy"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:visibility="gone">
-
-        <ImageView
-            android:id="@+id/imgCopy"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="3dp"
-            android:layout_marginRight="3dp"
-            android:layout_weight="1"
-            android:background="@null"
-            android:contentDescription="@string/copy_vbhash"
-            android:src="?attr/actionModeCopyDrawable" />
-
-        <TextView
-            android:id="@+id/textCopy"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:background="@null"
-            android:fontFamily="sans-serif"
-            android:letterSpacing="0"
-            android:minWidth="0dp"
-            android:text="@string/copy_vbhash"
-            android:textAllCaps="true"
-            android:textColor="?colorAccent"
-            android:textStyle="bold" />
-
-    </LinearLayout>
-
 </LinearLayout>

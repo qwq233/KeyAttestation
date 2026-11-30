@@ -236,7 +236,7 @@ open class CommonItemViewHolder<T>(itemView: View, binding: HomeCommonItemBindin
 
                     val secretMode =
                         AppApplication.app.getSharedPreferences("settings", Context.MODE_PRIVATE)
-                            .getBoolean("secret_mode", true)
+                            .getBoolean("secret_mode", false)
 
                     val sb = StringBuilder()
                     val cert = data.cert
