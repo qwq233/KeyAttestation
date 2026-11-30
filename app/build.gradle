@@ -32,7 +32,7 @@ android {
         minSdk = 24
         targetSdk = 37
         versionCode = gitCommitCount
-        versionName = '1.9.0'
+        versionName = '1.9.5'
         resourceConfigurations += ['en', 'zh-rCN', 'zh-rTW']
         optimization {
             keepRules {
