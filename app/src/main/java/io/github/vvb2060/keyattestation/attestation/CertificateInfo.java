@@ -29,10 +29,11 @@ public class CertificateInfo {
     private Attestation attestation;
     private CertificateParsingException certException;
 
-    private ProvisioningInfo provisioningInfo;
+    private final ProvisioningInfo provisioningInfo;
 
     private CertificateInfo(X509Certificate cert) {
         this.cert = cert;
+        provisioningInfo = ProvisioningInfo.get(cert);
     }
 
     public X509Certificate getCert() {
@@ -111,7 +112,6 @@ public class CertificateInfo {
         } catch (CertificateParsingException e) {
             certException = e;
             terminate = false;
-            provisioningInfo = ProvisioningInfo.get(cert);
         }
         return terminate;
     }

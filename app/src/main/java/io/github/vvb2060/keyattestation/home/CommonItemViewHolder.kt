@@ -183,10 +183,10 @@ open class CommonItemViewHolder<T>(itemView: View, binding: HomeCommonItemBindin
             }
         }
 
-        val CERT_INFO_CREATOR = createCertInfoCreator(true)
-        val ATTESTATION_CERT_INFO_CREATOR = createCertInfoCreator(false)
+        val CERT_INFO_CREATOR = createCertInfoCreator(false)
+        val ATTESTATION_CERT_INFO_CREATOR = createCertInfoCreator(true)
 
-        private fun createCertInfoCreator(showProvisioningInfo: Boolean) = Creator<CertificateInfo> { inflater, parent ->
+        private fun createCertInfoCreator(canSelectAttestation: Boolean) = Creator<CertificateInfo> { inflater, parent ->
             val binding = HomeCommonItemBinding.inflate(inflater, parent, false)
             object : CommonItemViewHolder<CertificateInfo>(binding.root, binding) {
 
@@ -219,7 +219,7 @@ open class CommonItemViewHolder<T>(itemView: View, binding: HomeCommonItemBindin
                             isClickable = false
                             iconRes = R.drawable.ic_trustworthy_24
                             colorAttr = rikka.material.R.attr.colorSafe
-                        } else if (data.attestation != null) {
+                        } else if (canSelectAttestation && data.attestation != null) {
                             isVisible = true
                             isClickable = true
                             iconRes = R.drawable.ic_info_outline_24
@@ -260,19 +260,6 @@ open class CommonItemViewHolder<T>(itemView: View, binding: HomeCommonItemBindin
                         sb.append(Date())
                     } else {
                         sb.append(AuthorizationList.formatDate(cert.notAfter))
-                    }
-
-                    data.provisioningInfo?.takeIf { showProvisioningInfo }?.apply {
-                        certsIssued?.let {
-                            sb.append("\n")
-                                .append(res.getString(R.string.provisioning_info_certs_issued))
-                                .append(it)
-                        }
-                        manufacturer?.let {
-                            sb.append("\n")
-                                .append(res.getString(R.string.provisioning_info_manufacturer))
-                                .append(it)
-                        }
                     }
 
                     val resId = when (data.status) {

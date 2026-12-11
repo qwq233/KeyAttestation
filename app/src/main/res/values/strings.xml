@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Key Attestation</string>
     <string name="secret_mode">Hide serial numbers</string>
+    <string name="show_unknown_rkp_fields">Show unknown fields</string>
     <string name="use_shizuku">Use Shizuku</string>
     <string name="use_sak">Use Knox attestation</string>
     <string name="use_strongbox">Use StrongBox</string>
@@ -51,7 +52,7 @@
     <string name="cert_error_revoked">revoked: </string>
     <string name="cert_error_expired">expired: </string>
     <string name="provisioning_info">RKP provisioning info</string>
-    <string name="provisioning_info_description">Information from the remote key provisioning (RKP) certificate extension (OID 1.3.6.1.4.1.11129.2.1.30), including certificate issuance, manufacturer, attested entity, build metadata, and lost-device status when available.</string>
+    <string name="provisioning_info_description">Information recorded when the remote key provisioning (RKP) server issued the certificate, from extension 1.3.6.1.4.1.11129.2.1.30.</string>
     <string name="provisioning_info_certs_issued">Number of certs issued in last 30 days </string>
     <string name="provisioning_info_manufacturer">Manufacturer </string>
     <string name="provisioning_info_attested_entity">Validated attested entity</string>
@@ -62,6 +63,16 @@
     <string name="provisioning_info_build_fingerprint_description">The build fingerprint recorded in the RKP certificate and its approval status.</string>
     <string name="provisioning_info_lost_device">Lost device</string>
     <string name="provisioning_info_lost_device_description">Whether the provisioning server marked the device as reported lost when the certificate was issued.</string>
+    <string name="provisioning_info_form_factor">Device form factor</string>
+    <string name="provisioning_info_form_factor_description">The device form factor reported at provisioning. Observed values include PHONE and TABLET.</string>
+    <string name="provisioning_info_patch_level">System security patch level</string>
+    <string name="provisioning_info_patch_level_description">The patch level reported at provisioning. If the device reported only a year and month, the issuer uses day 01.</string>
+    <string name="provisioning_info_boot_state">Verified Boot state</string>
+    <string name="provisioning_info_boot_state_description">Verified Boot state reported at provisioning. Possible states include green, yellow, orange and red. Orange indicates an unlocked bootloader at that time.</string>
+    <string name="provisioning_info_unknown_fields">Unknown RKP fields</string>
+    <string name="provisioning_info_unknown_fields_description">Each line shows the CBOR field path and value. Nested indices are separated by dots. This also includes values with an unexpected type or format.</string>
+    <string name="provisioning_info_cert_position">Certificate position</string>
+    <string name="provisioning_info_cert_position_description">Position of the certificate containing these fields in the chain displayed above, starting at 1.</string>
     <string name="provisioning_info_approval_status">Approval status: %1$s</string>
     <string name="provisioning_info_approval_unavailable">Unavailable</string>
 

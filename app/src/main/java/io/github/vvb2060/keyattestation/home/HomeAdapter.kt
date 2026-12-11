@@ -25,7 +25,7 @@ class HomeAdapter(listener: Listener) : IdBasedRecyclerViewAdapter() {
         setListener(listener)
     }
 
-    fun updateData(baseData: BaseData) {
+    fun updateData(baseData: BaseData, showUnknownRkpFields: Boolean) {
         clear()
         when (baseData.status) {
             RootPublicKey.Status.NULL -> {
@@ -100,14 +100,14 @@ class HomeAdapter(listener: Listener) : IdBasedRecyclerViewAdapter() {
         }
 
         when (baseData) {
-            is AttestationData -> updateData(baseData)
-            is RemoteProvisioningData -> updateData(baseData)
+            is AttestationData -> updateData(baseData, showUnknownRkpFields)
+            is RemoteProvisioningData -> updateData(baseData, showUnknownRkpFields)
         }
 
         notifyDataSetChanged()
     }
 
-    private fun updateData(attestationData: AttestationData) {
+    private fun updateData(attestationData: AttestationData, showUnknownRkpFields: Boolean) {
         addItemAt(1, BootStateViewHolder.CREATOR, attestationData, ID_BOOT_STATUS)
 
         var id = ID_DESCRIPTION_START
@@ -140,51 +140,7 @@ class HomeAdapter(listener: Listener) : IdBasedRecyclerViewAdapter() {
                 R.string.unique_id_description,
                 attestation.uniqueId?.let { BaseEncoding.base16().lowerCase().encode(it) }), id)
 
-        val provisioningInfos = attestationData.certs.mapNotNull { it.provisioningInfo }
-        if (provisioningInfos.isNotEmpty()) {
-            id = ID_PROVISIONING_INFO_START
-            addItem(SubtitleViewHolder.CREATOR, CommonData(
-                    R.string.provisioning_info,
-                    R.string.provisioning_info_description), id++)
-            provisioningInfos.forEach { info ->
-                info.certsIssued?.let {
-                    addItem(CommonItemViewHolder.COMMON_CREATOR, CommonData(
-                            R.string.provisioning_info_certs_issued,
-                            R.string.provisioning_info_description,
-                            it.toString()), id++)
-                }
-                info.manufacturer?.let {
-                    addItem(CommonItemViewHolder.COMMON_CREATOR, CommonData(
-                            R.string.provisioning_info_manufacturer,
-                            R.string.provisioning_info_description,
-                            it), id++)
-                }
-                info.validatedAttestedEntity?.let {
-                    addItem(CommonItemViewHolder.COMMON_CREATOR, CommonData(
-                            R.string.provisioning_info_attested_entity,
-                            R.string.provisioning_info_attested_entity_description,
-                            it), id++)
-                }
-                if (info.vbMetaDigest != null || info.vbMetaApproval != null) {
-                    addItem(CommonItemViewHolder.COMMON_CREATOR, ApprovalItemData(
-                            R.string.provisioning_info_vbmeta_digest,
-                            R.string.provisioning_info_vbmeta_digest_description,
-                            info.vbMetaDigest, info.vbMetaApproval), id++)
-                }
-                if (info.buildFingerprint != null || info.buildFingerprintApproval != null) {
-                    addItem(CommonItemViewHolder.COMMON_CREATOR, ApprovalItemData(
-                            R.string.provisioning_info_build_fingerprint,
-                            R.string.provisioning_info_build_fingerprint_description,
-                            info.buildFingerprint, info.buildFingerprintApproval), id++)
-                }
-                info.lostDevice?.let {
-                    addItem(CommonItemViewHolder.COMMON_CREATOR, CommonData(
-                            R.string.provisioning_info_lost_device,
-                            R.string.provisioning_info_lost_device_description,
-                            it.toString()), id++)
-                }
-            }
-        }
+        addProvisioningInfo(attestationData.certs, showUnknownRkpFields)
 
         id = ID_AUTHORIZATION_LIST_START
         addItem(SubtitleViewHolder.CREATOR, CommonData(
@@ -241,7 +197,26 @@ class HomeAdapter(listener: Listener) : IdBasedRecyclerViewAdapter() {
         }
     }
 
-    private fun updateData(rkpData: RemoteProvisioningData) {
+    private fun addProvisioningInfo(certs: List<CertificateInfo>, showUnknownFields: Boolean) {
+        val certificates = certs.withIndex().filter { it.value.provisioningInfo != null }
+        var id = ID_PROVISIONING_INFO_START
+        for ((index, certificate) in certificates) {
+            val rows = certificate.provisioningInfo.displayItems(showUnknownFields)
+            if (rows.isEmpty()) continue
+            if (id == ID_PROVISIONING_INFO_START) {
+                addItem(SubtitleViewHolder.CREATOR, CommonData(
+                    R.string.provisioning_info, R.string.provisioning_info_description), id++)
+            }
+            if (certificates.size > 1) {
+                addItem(CommonItemViewHolder.COMMON_CREATOR, CommonData(
+                    R.string.provisioning_info_cert_position, R.string.provisioning_info_cert_position_description,
+                    (index + 1).toString()), id++)
+            }
+            for (row in rows) addItem(CommonItemViewHolder.COMMON_CREATOR, row, id++)
+        }
+    }
+
+    private fun updateData(rkpData: RemoteProvisioningData, showUnknownRkpFields: Boolean) {
         if (rkpData.status == RootPublicKey.Status.NULL) {
             removeItemAt(1)
             var e = AttestationException(CODE_RKP, rkpData.error)
@@ -274,6 +249,8 @@ class HomeAdapter(listener: Listener) : IdBasedRecyclerViewAdapter() {
             R.string.rpc_unique_id,
             R.string.rpc_unique_id_description,
             hardware.uniqueId), id++)
+
+        addProvisioningInfo(rkpData.certs, showUnknownRkpFields)
 
         id = ID_AUTHORIZATION_LIST_START
         addItem(SubtitleViewHolder.CREATOR, CommonData(

@@ -17,8 +17,8 @@
 package io.github.vvb2060.keyattestation.attestation;
 
 import co.nstant.in.cbor.CborDecoder;
-import co.nstant.in.cbor.CborEncoder;
 import co.nstant.in.cbor.CborException;
+import co.nstant.in.cbor.model.AbstractFloat;
 import co.nstant.in.cbor.model.Array;
 import co.nstant.in.cbor.model.ByteString;
 import co.nstant.in.cbor.model.DataItem;
@@ -27,17 +27,22 @@ import co.nstant.in.cbor.model.NegativeInteger;
 import co.nstant.in.cbor.model.Number;
 import co.nstant.in.cbor.model.SimpleValue;
 import co.nstant.in.cbor.model.SimpleValueType;
+import co.nstant.in.cbor.model.Special;
 import co.nstant.in.cbor.model.UnicodeString;
 import co.nstant.in.cbor.model.UnsignedInteger;
 
-import java.io.ByteArrayOutputStream;
+import com.google.common.io.BaseEncoding;
+import com.google.common.primitives.UnsignedLongs;
+
 import java.nio.charset.StandardCharsets;
 
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
+import java.util.StringJoiner;
 
 
 class CborUtils {
@@ -116,5 +121,45 @@ class CborUtils {
 
     public static DataItem decodeCbor(byte[] encodedBytes) throws CborException {
         return CborDecoder.decode(encodedBytes).get(0);
+    }
+
+    static String diagnostic(DataItem item) {
+        String text;
+        if (item instanceof UnicodeString string) {
+            var quoted = new StringBuilder("\"");
+            for (char ch : string.getString().toCharArray()) {
+                if (ch == '"' || ch == '\\') quoted.append('\\');
+                if (ch < 0x20) quoted.append(String.format(Locale.ROOT, "\\u%04x", (int) ch));
+                else quoted.append(ch);
+            }
+            text = quoted.append('"').toString();
+        } else if (item instanceof ByteString bytes) {
+            text = "h'" + BaseEncoding.base16().lowerCase().encode(bytes.getBytes()) + "'";
+        } else if (item instanceof Array array) {
+            var entries = new StringJoiner(", ", "[", "]");
+            for (var value : array.getDataItems()) {
+                if (value != Special.BREAK) entries.add(diagnostic(value));
+            }
+            text = entries.toString();
+        } else if (item instanceof Map map) {
+            var entries = new StringJoiner(", ", "{", "}");
+            for (var key : map.getKeys()) {
+                entries.add(diagnostic(key) + ": " + diagnostic(map.get(key)));
+            }
+            text = entries.toString();
+        } else if (item instanceof SimpleValue simple) {
+            text = switch (simple.getSimpleValueType()) {
+                case FALSE, TRUE, NULL, UNDEFINED -> simple.getSimpleValueType().name().toLowerCase(Locale.ROOT);
+                default -> "simple(" + simple.getValue() + ")";
+            };
+        } else if (item instanceof AbstractFloat number) {
+            text = Float.toString(number.getValue());
+        } else {
+            text = item.toString();
+        }
+        for (var tag = item.getTag(); tag != null; tag = tag.getTag()) {
+            text = UnsignedLongs.toString(tag.getValue()) + "(" + text + ")";
+        }
+        return text;
     }
 }

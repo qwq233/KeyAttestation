@@ -50,6 +50,12 @@ class HomeViewModel(
             sp.edit { putBoolean("secret_mode", value) }
         }
 
+    var showUnknownRkpFields = sp.getBoolean("show_unknown_rkp_fields", false)
+        set(value) {
+            field = value
+            sp.edit { putBoolean("show_unknown_rkp_fields", value) }
+        }
+
     val hasSAK = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
             SamsungUtils.isSecAttestationSupported()
     var preferSAK = sp.getBoolean("prefer_sak", hasSAK)

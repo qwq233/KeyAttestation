@@ -32,6 +32,7 @@ import io.github.vvb2060.keyattestation.databinding.HomeBinding
 import io.github.vvb2060.keyattestation.keystore.KeyStoreManager
 import io.github.vvb2060.keyattestation.lang.AttestationException
 import io.github.vvb2060.keyattestation.repository.AttestationData
+import io.github.vvb2060.keyattestation.repository.BaseData
 import io.github.vvb2060.keyattestation.util.Status
 import rikka.html.text.HtmlCompat
 import rikka.html.text.toHtml
@@ -90,7 +91,7 @@ class HomeFragment : AppFragment(), HomeAdapter.Listener, MenuProvider {
                     binding.list.isVisible = true
                     val data = res.data!!
                     data.refreshRevocations()
-                    adapter.updateData(data)
+                    showResult(data)
                 }
                 Status.ERROR -> {
                     binding.progress.isVisible = false
@@ -105,14 +106,16 @@ class HomeFragment : AppFragment(), HomeAdapter.Listener, MenuProvider {
         }
         RevocationList.updates().observe(viewLifecycleOwner) {
             val data = viewModel.getAttestationData().value?.data ?: return@observe
-            if (data.refreshRevocations()) adapter.updateData(data)
+            if (data.refreshRevocations()) showResult(data)
         }
     }
+
+    private fun showResult(data: BaseData) = adapter.updateData(data, viewModel.showUnknownRkpFields)
 
     override fun onAttestationInfoClick(data: Attestation) {
         val result = viewModel.getAttestationData().value!!.data!! as AttestationData
         result.showAttestation = data
-        adapter.updateData(result)
+        showResult(result)
     }
 
     override fun onRkpHostnameClick(data: String) {
@@ -159,6 +162,7 @@ class HomeFragment : AppFragment(), HomeAdapter.Listener, MenuProvider {
             isVisible = true
             isChecked = viewModel.secretMode
         }
+        menu.findItem(R.id.menu_show_unknown_rkp_fields).isChecked = viewModel.showUnknownRkpFields
 
         menu.findItem(R.id.menu_use_strongbox)?.isVisible = !viewModel.preferSak
         menu.findItem(R.id.menu_use_attest_key)?.isVisible = !viewModel.preferSak
@@ -220,6 +224,10 @@ class HomeFragment : AppFragment(), HomeAdapter.Listener, MenuProvider {
             R.id.menu_secret_mode -> {
                 viewModel.secretMode = status
                 viewModel.load()
+            }
+            R.id.menu_show_unknown_rkp_fields -> {
+                viewModel.showUnknownRkpFields = status
+                viewModel.getAttestationData().value?.data?.let(::showResult)
             }
             R.id.menu_use_shizuku -> {
                 viewModel.preferShizuku = status

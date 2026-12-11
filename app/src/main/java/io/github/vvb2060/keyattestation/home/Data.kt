@@ -2,6 +2,7 @@ package io.github.vvb2060.keyattestation.home
 
 import android.content.Context
 import io.github.vvb2060.keyattestation.R
+import io.github.vvb2060.keyattestation.attestation.ProvisioningInfo
 import rikka.html.text.HtmlCompat
 import rikka.html.text.toHtml
 
@@ -38,6 +39,32 @@ class ApprovalItemData(
         val status = approvalStatus?.ifEmpty { empty }
             ?: context.getString(R.string.provisioning_info_approval_unavailable)
         return "$value \u00b7 $status"
+    }
+}
+
+internal fun ProvisioningInfo.displayItems(showUnknownFields: Boolean): List<CommonData> = buildList {
+    fun field(title: Int, description: Int, value: String?) {
+        if (value != null) add(CommonData(title, description, value))
+    }
+
+    field(R.string.provisioning_info_certs_issued, R.string.provisioning_info_description, certsIssued?.toString())
+    field(R.string.provisioning_info_manufacturer, R.string.provisioning_info_description, manufacturer)
+    field(R.string.provisioning_info_attested_entity, R.string.provisioning_info_attested_entity_description, validatedAttestedEntity)
+    if (vbMetaDigest != null || vbMetaApproval != null) {
+        add(ApprovalItemData(R.string.provisioning_info_vbmeta_digest,
+            R.string.provisioning_info_vbmeta_digest_description, vbMetaDigest, vbMetaApproval))
+    }
+    if (buildFingerprint != null || buildFingerprintApproval != null) {
+        add(ApprovalItemData(R.string.provisioning_info_build_fingerprint,
+            R.string.provisioning_info_build_fingerprint_description, buildFingerprint, buildFingerprintApproval))
+    }
+    field(R.string.provisioning_info_form_factor, R.string.provisioning_info_form_factor_description, deviceFormFactor)
+    field(R.string.provisioning_info_lost_device, R.string.provisioning_info_lost_device_description, lostDevice?.toString())
+    field(R.string.provisioning_info_patch_level, R.string.provisioning_info_patch_level_description, systemPatchLevel)
+    field(R.string.provisioning_info_boot_state, R.string.provisioning_info_boot_state_description, verifiedBootState)
+    if (showUnknownFields) {
+        field(R.string.provisioning_info_unknown_fields, R.string.provisioning_info_unknown_fields_description,
+            unknownFieldDetails.takeIf { it.isNotEmpty() })
     }
 }
 
